@@ -13,7 +13,7 @@ export const STYLES = [
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor deve ser hexadecimal #RRGGBB');
 const safeUrl = z.string().max(2048).refine(
-  (v) => v === '' || /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(v),
+  (v) => v === '' || /^(https?:\/\/|\/|#|mailto:|tel:|media:\/\/)/i.test(v),
   'URL inválida (somente http, https, mailto, tel ou caminho relativo)',
 );
 

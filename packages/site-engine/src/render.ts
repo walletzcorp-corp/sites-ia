@@ -123,7 +123,9 @@ function renderSection(s: Section, doc: SiteDoc, o: RenderOptions): string {
       const art = p.imageUrl ? `<div class="art"><img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" fetchpriority="high"></div>` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`;
       const txt = `${p.eyebrow ? `<div class="eyebrow">${esc(p.eyebrow)}</div>` : ''}<h1>${esc(p.title)}</h1><p class="sub">${esc(p.subtitle)}</p><div class="acts">${cta(p.primaryCta, o)}${p.secondaryCta ? cta(p.secondaryCta, o, 'btn ghost') : ''}</div>`;
       if (s.variant === 'split') return `<section class="hero split${wrapCls}"${ed}><div class="wrap grid"><div>${txt}</div>${art}</div></section>`;
-      return `<section class="hero ${s.variant}${wrapCls}"${ed}><div class="wrap">${txt}</div></section>`;
+      if (s.variant === 'fullbleed' && p.imageUrl) return `<section class="hero fullbleed${wrapCls}"${ed} style="background-image:linear-gradient(120deg,rgba(0,0,0,.6),rgba(0,0,0,.3)),url('${esc(p.imageUrl)}');background-size:cover;background-position:center" role="img" aria-label="${esc(p.imageAlt)}"><div class="wrap">${txt}</div></section>`;
+      const extra = s.variant === 'centered' && p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" style="margin:40px auto 0;max-width:880px;width:100%;border-radius:var(--r)" fetchpriority="high">` : '';
+      return `<section class="hero ${s.variant}${wrapCls}"${ed}><div class="wrap">${txt}${extra}</div></section>`;
     }
     case 'about': {
       const art = s.variant === 'side' ? (p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" loading="lazy" style="border-radius:var(--r)">` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`) : '';

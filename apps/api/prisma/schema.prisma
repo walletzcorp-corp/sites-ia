@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  AGENCY_ADMIN
+  EDITOR
+  REVIEWER
+  PUBLISHER
+  CLIENT
+}
+enum SiteStatus {
+  DRAFT
+  GENERATING
+  READY_FOR_REVIEW
+  AWAITING_APPROVAL
+  APPROVED
+  BUILDING
+  DEPLOYING
+  PUBLISHED
+  FAILED
+  ROLLED_BACK
+  ARCHIVED
+}
+enum DeployStatus {
+  BUILDING
+  DEPLOYING
+  PUBLISHED
+  FAILED
+  SUPERSEDED
+  UNPUBLISHED
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+  REVOKED
+}
+enum GenStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model Organization {
+  id String @id
+  name String
+  slug String @unique
+  aiMonthlyLimit Int @default(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  memberships Membership[]
+  @@map("organizations")
+}
+
+model User {
+  id String @id
+  email String @unique
+  name String
+  passwordHash String @map("password_hash")
+  active Boolean @default(true)
+  tokenVersion Int @default(0) @map("token_version")
+  resetTokenHash String? @map("reset_token_hash")
+  resetExpiresAt DateTime? @map("reset_expires_at")
+  lastLoginAt DateTime? @map("last_login_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  memberships Membership[]
+  @@map("users")
+}
+
+model Membership {
+  id String @id
+  userId String @map("user_id")
+  orgId String @map("tenant_id")
+  role Role
+  clientId String? @map("client_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields: [userId], references: [id])
+  org Organization @relation(fields: [orgId], references: [id])
+  @@unique([userId, orgId])
+  @@index([orgId])
+  @@map("memberships")
+}
+
+model Client {
+  id String @id
+  orgId String @map("tenant_id")
+  personType String @default("PJ") @map("person_type")
+  legalName String @map("legal_name")
+  tradeName String? @map("trade_name")
+  document String?
+  segment String?
+  contactName String? @map("contact_name")
+  phone String?
+  whatsapp String?
+  email String?
+  address String?
+  city String?
+  state String?
+  country String @default("BR")
+  website String?
+  social Json @default("{}")
+  hours String?
+  notes String?
+  planKey String? @map("plan_key")
+  contractValueCents Int? @map("contract_value_cents")
+  contractedAt DateTime? @map("contracted_at")
+  ownerUserId String? @map("owner_user_id")
+  archivedAt DateTime? @map("archived_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  sites Site[]
+  @@index([orgId, archivedAt])
+  @@map("clients")
+}
+
+model Site {
+  id String @id
+  orgId String @map("tenant_id")
+  clientId String @map("client_id")
+  name String
+  slug String @unique
+  status SiteStatus @default(DRAFT)
+  templateKey String? @map("template_key")
+  briefing Json?
+  responsibleId String? @map("responsible_id")
+  version Int @default(0)
+  currentDeploymentId String? @map("current_deployment_id")
+  archivedAt DateTime? @map("archived_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  client Client @relation(fields: [clientId], references: [id])
+  versions SiteVersion[]
+  deployments Deployment[]
+  @@index([orgId, status])
+  @@index([clientId])
+  @@map("sites")
+}
+
+model SiteVersion {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String @map("site_id")
+  number Int
+  doc Json
+  source String
+  note String?
+  contentHash String @map("content_hash")
+  createdBy String? @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  @@unique([siteId, number])
+  @@map("site_versions")
+}
+
+model MediaAsset {
+  id String @id
+  orgId String @map("tenant_id")
+  clientId String? @map("client_id")
+  siteId String? @map("site_id")
+  filename String
+  mime String
+  sizeBytes Int @map("size_bytes")
+  width Int?
+  height Int?
+  alt String @default("")
+  source String @default("upload")
+  storagePath String @map("storage_path")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@index([orgId, clientId])
+  @@map("media_assets")
+}
+
+model Contact {
+  id String @id
+  orgId String @map("tenant_id")
+  clientId String @map("client_id")
+  siteId String @map("site_id")
+  name String?
+  phone String?
+  email String?
+  service String?
+  message String?
+  page String?
+  utm String?
+  status String @default("NEW")
+  assigneeId String? @map("assignee_id")
+  notes String?
+  dedupeKey String @map("dedupe_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([siteId, dedupeKey])
+  @@index([orgId, createdAt])
+  @@map("contacts")
+}
+
+model Deployment {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String @map("site_id")
+  versionNumber Int @map("version_number")
+  status DeployStatus
+  target String @default("local-homolog")
+  url String?
+  buildPath String? @map("build_path")
+  fileCount Int @default(0) @map("file_count")
+  buildBytes Int @default(0) @map("build_bytes")
+  buildMs Int? @map("build_ms")
+  verifiedStatus Int? @map("verified_status")
+  verifiedAt DateTime? @map("verified_at")
+  error String?
+  isCurrent Boolean @default(false) @map("is_current")
+  createdBy String? @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  logs DeploymentLog[]
+  @@index([siteId, createdAt])
+  @@map("deployments")
+}
+
+model DeploymentLog {
+  id String @id
+  deploymentId String @map("deployment_id")
+  level String
+  message String
+  createdAt DateTime @default(now()) @map("created_at")
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  @@map("deployment_logs")
+}
+
+model ApprovalRequest {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String @map("site_id")
+  versionNumber Int @map("version_number")
+  tokenHash String @unique @map("token_hash")
+  status ApprovalStatus @default(PENDING)
+  expiresAt DateTime @map("expires_at")
+  decidedAt DateTime? @map("decided_at")
+  decidedBy String? @map("decided_by")
+  createdBy String? @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  comments ApprovalComment[]
+  @@index([siteId])
+  @@map("approval_requests")
+}
+
+model ApprovalComment {
+  id String @id
+  requestId String @map("request_id")
+  author String
+  text String
+  createdAt DateTime @default(now()) @map("created_at")
+  request ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  @@map("approval_comments")
+}
+
+model AiGeneration {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String? @map("site_id")
+  kind String
+  status GenStatus @default(PENDING)
+  idempotencyKey String @map("idempotency_key")
+  provider String?
+  model String?
+  inputTokens Int @default(0) @map("input_tokens")
+  outputTokens Int @default(0) @map("output_tokens")
+  costUsd Decimal? @map("cost_usd") @db.Decimal(12, 6)
+  steps Json @default("[]")
+  input Json?
+  result Json?
+  error String?
+  durationMs Int? @map("duration_ms")
+  createdBy String? @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([orgId, idempotencyKey])
+  @@map("ai_generations")
+}
+
+model AnalyticsEvent {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String @map("site_id")
+  type String
+  path String?
+  detail String?
+  referrer String?
+  device String?
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([siteId, type, createdAt])
+  @@map("analytics_events")
+}
+
+model Domain {
+  id String @id
+  orgId String @map("tenant_id")
+  siteId String @map("site_id")
+  hostname String @unique
+  status String @default("PENDING")
+  verifyToken String @map("verify_token")
+  verifiedAt DateTime? @map("verified_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("domains")
+}
+
+model AuditLog {
+  id String @id
+  orgId String @map("tenant_id")
+  userId String? @map("user_id")
+  action String
+  entity String
+  entityId String? @map("entity_id")
+  meta Json?
+  traceId String? @map("trace_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([orgId, createdAt])
+  @@map("audit_logs")
+}
+
+model Plan {
+  id String @id
+  orgId String @map("tenant_id")
+  key String
+  name String
+  priceCents Int @map("price_cents")
+  features Json @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([orgId, key])
+  @@map("plans")
+}

@@ -7,3 +7,8 @@ dist
 storage/
 .pgdata/
 .pgdata.log
+apps/api/.env
+storage-test/
+apps/api/storage/
+apps/api/dist/
+packages/*/dist/
