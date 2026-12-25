@@ -11,7 +11,7 @@ export async function createApp(opts: { swagger?: boolean } = {}): Promise<INest
   app.setGlobalPrefix('v1', { exclude: [{ path: 's/:slug', method: RequestMethod.GET }, { path: 's/:slug/*', method: RequestMethod.GET }] });
   app.use(express.json({ limit: '2mb' }));
   app.use((_req: express.Request, res: express.Response, next: express.NextFunction) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin'); next(); });
-  const origins = (process.env.WEB_ORIGINS ?? 'http://localhost:3010').split(',');
+  const origins = (process.env.WEB_ORIGINS ?? 'http://localhost:3030').split(',');
   app.enableCors({ origin: (o, cb) => cb(null, true), credentials: false, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Authorization', 'Content-Type', 'X-Trace-Id'] });
   void origins;
   if (opts.swagger) {

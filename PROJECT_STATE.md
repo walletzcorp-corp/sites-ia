@@ -1,17 +1,16 @@
 # PROJECT_STATE — Walletz Sites AI
 
-## Estado atual (2026-12-18)
-Fase 01–03 em andamento: auditoria concluída, estrutura independente criada. Nenhuma funcionalidade P0 entregue ainda.
+Atualizado: 2026-12-25 · Branch `feat/sites-ai-p0` · **Veredito atual: NO GO — PENDÊNCIA DE HOMOLOGAÇÃO**
 
-## Auditoria (Fase 01)
-- Repo remoto https://github.com/walletzcorp-corp/sites-ia: **vazio** (git ls-remote sem refs). Nada a preservar.
-- Projetos locais em ~/Desktop: nenhum relacionado a geração de sites (existem walletz-med [Agent Studio], walletz-leads-ai, walletz-growth-ai, walletz-omnichannel-ai, walletzcorp-site, site-walletzcorp-luna). Somente leitura.
-- Ambiente: Node 24, pnpm 9.12, PostgreSQL 18.6 e Redis 8 locais. **Sem Docker e sem gh CLI**.
-- Código local: ~/Desktop/walletz-sites-ai, branch feat/sites-ai-p0, remote origin = sites-ia. Nada enviado ao remoto.
+## Pronto e verificado
+- site-engine (schema, 5 templates, renderer estático, SEO/links quebrados): 12/12 testes.
+- API NestJS + Prisma/Postgres (multi-tenant, papéis, clientes, sites, versões, mídia, aprovação por versão, publicação/rollback, domínios, formulários, analytics, auditoria, IA): 56/56 testes e2e (Postgres real; publicação/rollback com HTTP real).
+- Painel web Next.js (login, dashboard, clientes, wizard, templates, editor visual com dnd-kit/undo/autosave, gestão do site, aprovação, domínios, versões, mídia, contatos, equipe, auditoria, revisão pública): `next build` ok; login e dashboard verificados no navegador.
+- 3 sites demo (restaurante, clínica, oficina) criados e publicados pelos endpoints da plataforma (`scripts/seed-demos.mjs`), verificação HTTP 200 em homologação local.
 
-## Identidade visual (Fase 02)
-Fonte: walletz-med/apps/web (Neural Design System, tema dark): fundo #070B14, card #162033, borda #243146, primária violeta #6D4AFF (hover #7C5CFF), azul #3B82F6, ciano #22D3EE, sucesso #10B981, alerta #F59E0B, perigo #EF4444; fontes Inter + Sora; raio 0.625rem. Referência em brand/. Sites de clientes NÃO usam esta identidade.
-Pendente: conferir walletzcorp.com / walletzcorp.com.br (logomarca oficial).
-
-## Próxima atividade
-Fase 04: NestJS + Prisma (Postgres local) + auth + multitenancy; Next.js admin com tokens Walletz.
+## Pendências (honestas)
+- IA real: sem `ANTHROPIC_API_KEY` no ambiente; geração por IA/edição por comando só testadas com StubLlm (simulação). Demos foram geradas pelo gerador estrutural, sem texto de IA.
+- Destino de publicação externo/HTTPS/DNS: não configurado (somente homologação local HTTP).
+- Playwright E2E de UI, screenshots nas 8 resoluções, Lighthouse (3 execuções), teste de tempo comercial, matriz CT001–CT160 completa: NÃO executados ainda.
+- Documentação obrigatória (README, ARCHITECTURE, etc.) e evidências em docs/qa: pendentes.
+- Efeito colateral a informar: `prisma generate`/`pnpm install` iniciais escreveram no store global `C:\pnpmvs\watergo` (npmrc global do usuário); pode ter sobrescrito o client Prisma de outro projeto. Revisar/regenerar lá.

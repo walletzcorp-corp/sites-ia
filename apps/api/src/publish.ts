@@ -152,7 +152,7 @@ export class PublishController {
     await this.prisma.site.update({ where: { id }, data: { status: 'AWAITING_APPROVAL' } });
     await this.s.audit.log(a, 'approval.request', 'site', id, { version: v.number, requestId: rid });
     void site;
-    return { id: rid, token, reviewUrl: `${process.env.WEB_URL ?? 'http://localhost:3010'}/review/${token}`, expiresAt: new Date(Date.now() + (d.validDays ?? 14) * 86400_000), version: v.number };
+    return { id: rid, token, reviewUrl: `${process.env.WEB_URL ?? 'http://localhost:3030'}/review/${token}`, expiresAt: new Date(Date.now() + (d.validDays ?? 14) * 86400_000), version: v.number };
   }
   @Roles(...REVIEW) @Post('sites/:id/approvals/internal') async internal(@CurrentAuth() a: Auth, @Param('id') id: string) {
     await this.s.load(a, id); const v = await this.s.latest(id);

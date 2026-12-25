@@ -116,19 +116,19 @@ function renderSection(s: Section, doc: SiteDoc, o: RenderOptions): string {
     case 'header': {
       const links = (p.links ?? []) as { label: string; href: string }[];
       const home = href('/', o) || '/';
-      const logo = doc.brand.logoUrl ? `<img src="${esc(doc.brand.logoUrl)}" alt="${esc(doc.brand.name)}" width="120" height="40">` : '';
-      return `<header class="hdr ${s.variant}${wrapCls}"${ed}><div class="wrap in"><a class="logo" href="${esc(home)}" aria-label="${esc(doc.brand.name)} — página inicial">${logo}<span>${esc(logo ? '' : doc.brand.name)}</span></a><button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">☰</button><nav class="main" id="nav" aria-label="Principal">${links.map((l) => `<a href="${esc(href(l.href.startsWith('#') ? (home === '/' ? '/' : home + '/') + l.href : l.href, o))}">${esc(l.label)}</a>`).join('')}${p.cta ? cta(p.cta, o).replace('class="btn"', 'class="btn hcta"') : ''}</nav></div></header>`;
+      const logo = doc.brand.logoUrl ? `<img src="${esc(href(doc.brand.logoUrl, o))}" alt="${esc(doc.brand.name)}" width="120" height="40">` : '';
+      return `<header class="hdr ${s.variant}${wrapCls}"${ed}><div class="wrap in"><a class="logo" href="${esc(home)}" aria-label="${esc(doc.brand.name)} — página inicial">${logo}<span>${esc(logo ? '' : doc.brand.name)}</span></a><button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">☰</button><nav class="main" id="nav" aria-label="Principal">${links.map((l) => `<a href="${esc(href(l.href.startsWith('#') ? '/' + l.href : l.href, o))}">${esc(l.label)}</a>`).join('')}${p.cta ? cta(p.cta, o).replace('class="btn"', 'class="btn hcta"') : ''}</nav></div></header>`;
     }
     case 'hero': {
-      const art = p.imageUrl ? `<div class="art"><img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" fetchpriority="high"></div>` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`;
+      const art = p.imageUrl ? `<div class="art"><img src="${esc(href(p.imageUrl, o))}" alt="${esc(p.imageAlt)}" fetchpriority="high"></div>` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`;
       const txt = `${p.eyebrow ? `<div class="eyebrow">${esc(p.eyebrow)}</div>` : ''}<h1>${esc(p.title)}</h1><p class="sub">${esc(p.subtitle)}</p><div class="acts">${cta(p.primaryCta, o)}${p.secondaryCta ? cta(p.secondaryCta, o, 'btn ghost') : ''}</div>`;
       if (s.variant === 'split') return `<section class="hero split${wrapCls}"${ed}><div class="wrap grid"><div>${txt}</div>${art}</div></section>`;
-      if (s.variant === 'fullbleed' && p.imageUrl) return `<section class="hero fullbleed${wrapCls}"${ed} style="background-image:linear-gradient(120deg,rgba(0,0,0,.6),rgba(0,0,0,.3)),url('${esc(p.imageUrl)}');background-size:cover;background-position:center" role="img" aria-label="${esc(p.imageAlt)}"><div class="wrap">${txt}</div></section>`;
-      const extra = s.variant === 'centered' && p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" style="margin:40px auto 0;max-width:880px;width:100%;border-radius:var(--r)" fetchpriority="high">` : '';
+      if (s.variant === 'fullbleed' && p.imageUrl) return `<section class="hero fullbleed${wrapCls}"${ed} style="background-image:linear-gradient(120deg,rgba(0,0,0,.6),rgba(0,0,0,.3)),url('${esc(href(p.imageUrl, o))}');background-size:cover;background-position:center" role="img" aria-label="${esc(p.imageAlt)}"><div class="wrap">${txt}</div></section>`;
+      const extra = s.variant === 'centered' && p.imageUrl ? `<img src="${esc(href(p.imageUrl, o))}" alt="${esc(p.imageAlt)}" style="margin:40px auto 0;max-width:880px;width:100%;border-radius:var(--r)" fetchpriority="high">` : '';
       return `<section class="hero ${s.variant}${wrapCls}"${ed}><div class="wrap">${txt}${extra}</div></section>`;
     }
     case 'about': {
-      const art = s.variant === 'side' ? (p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt)}" loading="lazy" style="border-radius:var(--r)">` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`) : '';
+      const art = s.variant === 'side' ? (p.imageUrl ? `<img src="${esc(href(p.imageUrl, o))}" alt="${esc(p.imageAlt)}" loading="lazy" style="border-radius:var(--r)">` : `<div class="art" role="img" aria-label="Ilustração decorativa"></div>`) : '';
       const hl = (p.highlights ?? []).length ? `<ul class="hl">${p.highlights.map((h: string) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
       return open('', wrap(`<div class="about ${s.variant}"><div><h2>${esc(p.title)}</h2>${String(p.text).split(/\n+/).map((t) => `<p>${esc(t)}</p>`).join('')}${hl}</div>${art}</div>`));
     }
@@ -143,7 +143,7 @@ function renderSection(s: Section, doc: SiteDoc, o: RenderOptions): string {
       return open('', wrap(`${head(p.title, p.intro)}<div class="menu-cols">${items.map((i) => `<div class="mi"><div><span>${esc(i.title)}</span>${i.price ? `<span class="price">${esc(i.price)}</span>` : ''}</div>${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>`).join('')}</div>`));
     }
     case 'gallery':
-      return open('', wrap(`${head(p.title)}<div class="gal">${(p.images ?? []).map((i: R) => `<img src="${esc(i.url)}" alt="${esc(i.alt)}" loading="lazy" width="400" height="300">`).join('')}</div>`));
+      return open('', wrap(`${head(p.title)}<div class="gal">${(p.images ?? []).map((i: R) => `<img src="${esc(href(i.url, o))}" alt="${esc(i.alt)}" loading="lazy" width="400" height="300">`).join('')}</div>`));
     case 'team':
       return open('team', wrap(`${head(p.title)}<div class="grid3">${(p.members ?? []).map((m: R) => `<div class="card m"><div class="ph" aria-hidden="true">${esc(String(m.name).trim().charAt(0).toUpperCase())}</div><h3>${esc(m.name)}</h3><p>${esc(m.role)}</p></div>`).join('')}</div>`));
     case 'faq':
@@ -203,7 +203,7 @@ export function renderPage(doc: SiteDoc, page: Page, o: RenderOptions): string {
   const c = doc.contact;
   const wa = c.whatsappEnabled && c.whatsapp ? `<a class="wa ${c.whatsappPosition}" href="https://wa.me/${esc(c.whatsapp)}?text=${encodeURIComponent(c.whatsappMessage)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.whatsappLabel)} no WhatsApp">${ICONS.wa}<span>${esc(c.whatsappLabel)}</span></a>` : '';
   const ld = canon ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'LocalBusiness', name: doc.brand.name, url: canon, ...(c.phone ? { telephone: c.phone } : {}), ...(c.email ? { email: c.email } : {}), ...(c.address ? { address: c.address } : {}) }).replace(/</g, '\\u003c')}</script>` : '';
-  const fav = doc.brand.faviconUrl ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${doc.theme.primary}"/><text x="16" y="22" font-size="18" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">${esc(doc.brand.name.charAt(0).toUpperCase())}</text></svg>`)}`;
+  const fav = (doc.brand.faviconUrl ? href(doc.brand.faviconUrl, o) : undefined) ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${doc.theme.primary}"/><text x="16" y="22" font-size="18" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">${esc(doc.brand.name.charAt(0).toUpperCase())}</text></svg>`)}`;
   const body = page.sections.filter((s) => !s.hidden).map((s) => renderSection(s, doc, o)).join('');
   return `<!doctype html><html lang="${esc(doc.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${noindex ? '<meta name="robots" content="noindex,nofollow">' : ''}${canon ? `<link rel="canonical" href="${esc(canon)}">` : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">${canon ? `<meta property="og:url" content="${esc(canon)}">` : ''}${doc.brand.shareImageUrl ? `<meta property="og:image" content="${esc(doc.brand.shareImageUrl)}">` : ''}<meta name="theme-color" content="${esc(doc.theme.primary)}"><link rel="icon" href="${fav}">${ld}<style>${css(doc)}</style></head><body data-api="${esc(o.apiBase)}" data-site="${esc(o.siteId)}" data-preview="${o.preview ? 1 : 0}"><a class="sr skip" href="#main">Pular para o conteúdo</a><main id="main">${body}</main>${wa}<script>${CLIENT_JS}</script></body></html>`;
 }
