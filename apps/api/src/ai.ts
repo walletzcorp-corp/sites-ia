@@ -167,6 +167,18 @@ export class AiService {
     }
   }
 
+  async interpret(a: Auth, text: string) {
+    if (!this.llm.configured()) throw new HttpException({ message: 'Provedor de IA não configurado.', code: 'AI_NOT_CONFIGURED' }, 503);
+    await this.checkLimit(a);
+    const sys = `Converta a descrição livre de um negócio em JSON de briefing. Responda SOMENTE JSON com as chaves possíveis: companyName, segment (restaurante|clinica|oficina|consultoria|servicos), city, description, goal (contatos|pedidos|agendamentos|servicos|produtos|local|institucional), style (${'corporativo|minimalista|premium|luxo|tecnologico|moderno|industrial|institucional|criativo|profissional|sofisticado'}), colors:{primary,secondary,accent em #RRGGBB, só se o texto citar cores}, services:[{title,text}], differentials:[...], features:{whatsapp,form,location,gallery,faq}. Use APENAS informações presentes no texto; omita o que não foi dito. Nunca invente telefone, endereço, números ou preços.`;
+    const out = await this.llm.complete(sys, text, { timeoutMs: 60_000, maxTokens: 1500 });
+    const raw = extractJson(out.text) as Record<string, unknown>;
+    const gid = uuid7();
+    await this.prisma.aiGeneration.create({ data: { id: gid, orgId: a.orgId, kind: 'interpret', status: 'SUCCEEDED', idempotencyKey: gid, provider: this.llm.name, model: out.model, inputTokens: out.inputTokens, outputTokens: out.outputTokens, createdBy: a.userId } });
+    const { contact: _c, ...rest } = raw as any; void _c;
+    return guardFacts(rest, text).copy;
+  }
+
   async edit(a: Auth, siteId: string, command: string, sectionId?: string) {
     if (!this.llm.configured()) throw new HttpException({ message: 'Provedor de IA não configurado.', code: 'AI_NOT_CONFIGURED' }, 503);
     await this.checkLimit(a);
@@ -217,6 +229,7 @@ export class AiController {
     if (!g) throw new NotFoundException('Geração não encontrada');
     return { id: g.id, status: g.status, steps: g.steps, error: g.error, siteId: g.siteId ?? (g.result as any)?.siteId ?? null, inputTokens: g.inputTokens, outputTokens: g.outputTokens, durationMs: g.durationMs, dropped: (g.result as any)?.dropped ?? [] };
   }
+  @Roles(...EDIT) @Post('interpret') interpret(@CurrentAuth() a: Auth, @Body() body: unknown) { return this.ai.interpret(a, parse(z.object({ text: z.string().min(10).max(3000) }), body).text); }
   @Roles(...EDIT) @Post('sites/:id/edit') edit(@CurrentAuth() a: Auth, @Param('id') id: string, @Body() body: unknown) {
     const d = parse(z.object({ command: z.string().min(3).max(500), sectionId: z.string().optional() }), body);
     return this.ai.edit(a, id, d.command, d.sectionId);

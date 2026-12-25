@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Neural Design System — mesmo sistema visual do Walletz Agent Studio (tema escuro). */
+:root {
+  --background: 221 48% 5%; --foreground: 210 40% 98%;
+  --card: 218 41% 14%; --card-foreground: 210 40% 98%;
+  --primary: 254 100% 64%; --primary-foreground: 0 0% 100%;
+  --muted: 221 49% 8%; --muted-foreground: 215 20% 65%;
+  --border: 218 33% 21%; --input: 221 39% 11%; --ring: 254 100% 64%; --radius: 0.625rem;
+  --surface-1: 221 49% 8%; --surface-2: 221 39% 11%; --surface-3: 218 41% 14%;
+  --neural-violet: 254 100% 64%; --neural-blue: 217 91% 60%; --neural-cyan: 190 82% 53%;
+  --neural-success: 158 84% 39%; --neural-warning: 38 92% 50%; --neural-danger: 0 84% 60%;
+}
+* { border-color: hsl(var(--border)); box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-inter, 'Inter', sans-serif); line-height: 1.5; }
+h1, h2, h3, h4, .font-display { font-family: var(--font-sora, var(--font-inter, 'Inter', sans-serif)); letter-spacing: -0.02em; }
+::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: hsl(var(--surface-1)); } ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-[40px] text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-primary text-primary-foreground hover:brightness-110 shadow-[0_0_16px_hsl(var(--neural-violet)/0.25)]; }
+  .btn-ghost { @apply border border-border bg-surface-2 text-foreground hover:bg-surface-3; }
+  .btn-danger { @apply bg-neural-danger/15 text-neural-danger border border-neural-danger/30 hover:bg-neural-danger/25; }
+  .card { @apply rounded-lg border border-border bg-card; }
+  .field { @apply w-full rounded-lg border border-border bg-input px-3 min-h-[40px] text-sm text-foreground placeholder:text-muted-foreground; }
+  textarea.field { @apply py-2 min-h-[88px]; }
+  .label { @apply block text-xs font-semibold text-muted-foreground mb-1; }
+  .badge { @apply inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold; }
+}
